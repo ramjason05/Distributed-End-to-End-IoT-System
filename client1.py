@@ -14,7 +14,6 @@ import socket
 import ipaddress # validation and manipulation
 
 
-
 def main():
     try:
         hostname = input("Enter the IP addreess of the serveer:  \n")
@@ -27,7 +26,14 @@ def main():
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s: # AF_INET: Ipv4, SOCK_STREAM: TCP, socket type
             s.connect((hostname, port)) #connect to the server using hostmame and port
             while True:
-                    message = str(input("Enter the message to send the server: \n"))
+                    prompt = print("Please choose from the following options: \n"
+                                   "\t1. What is the average moisture inside our kitchen fridges in the past hours, week and month?\n" 
+                                   "\t2. What is the average water consumption per cycle across our smart dishwashers in the past hour, week and month?\n"
+                                   "\t3. Which house consumed more electricity in the past 24 hours, and by how much?\n")
+                    try:
+                        message = int(input("What question would you like to ask?: \n"))
+                    except ValueError as e:
+                         print(f"Sorry that query of {e} cannot be processed, please try a supported query.")
                     s.sendall(message.encode()) #sends the message to the server in bytes, b"
                     data = s.recv(1024) # receives the data from server in 1024 bytes
                     print(f"Received from server: {repr(data.decode())}") #decodes the message recieved

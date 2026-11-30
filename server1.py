@@ -26,7 +26,13 @@ def main():
                         while True:
                             data = con.recv(1024)
                             if not data: break
-                            text = data.decode().upper() #decodes the message and converts to uppercase 
+                            text = int(data.decode()) #decodes the message
+                            if text == 1:
+                                    pass
+                            elif text == 2:
+                                    pass
+                            elif text ==3:
+                                    pass
                             print(f"Received from client: {text}")
                             con.sendall(text.encode())
                 
