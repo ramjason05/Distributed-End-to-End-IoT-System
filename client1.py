@@ -16,7 +16,7 @@ import ipaddress # validation and manipulation
 
 def main():
     try:
-        hostname = input("Enter the IP addreess of the serveer:  \n")
+        hostname = input("Enter the IP address of the server (use 127.0.0.1 locally):\n")
         ipaddress.ip_address(hostname) # validates the IP address
         port = int(input("Enter the port number of the server: \n"))
     except ValueError as e:
@@ -27,16 +27,23 @@ def main():
             s.connect((hostname, port)) #connect to the server using hostmame and port
             while True:
                     prompt = print("Please choose from the following options: \n"
-                                   "\t1. What is the average moisture inside our kitchen fridges in the past hours, week and month?\n" 
-                                   "\t2. What is the average water consumption per cycle across our smart dishwashers in the past hour, week and month?\n"
-                                   "\t3. Which house consumed more electricity in the past 24 hours, and by how much?\n")
+                                   "\t1. What is Jason's average IoT device readings in the past minute, hour, and day?\n"
+                                   "\t2. What the difference between a physical device and a virtual device readings in humidity, light and temperature?\n"
+                                   "\t3. What is the correlations  between Light usage, moisture levels, and temperature levels in the past hour?\n")
                     try:
-                        message = int(input("What question would you like to ask?: \n"))
+                        message = int(input("What question would you like to ask?: "))
                     except ValueError as e:
                          print(f"Sorry that query of {e} cannot be processed, please try a supported query.")
-                    s.sendall(message.encode()) #sends the message to the server in bytes, b"
+                         continue
+                    if message not in (1, 2, 3):
+                         print(f"{message} is an invalid query choice. Please choose query 1, 2, or 3.\n")
+                         continue
+                    s.sendall(str(message).encode())
                     data = s.recv(1024) # receives the data from server in 1024 bytes
-                    print(f"Received from server: {repr(data.decode())}") #decodes the message recieved
+                    if not data:
+                         print("The server closed the connection.")
+                         break
+                    print(f"Received from server: {data.decode()}")
                     if input("Do you want to send another message? (y/n)") == 'n':
                             break
     except OSError as e:

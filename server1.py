@@ -12,32 +12,43 @@ except socket.gaierror as e:
 """
 
 def main():
-    while True:
+    # Read the local TCP port that the client will connect to.
+    try:
         port = int(input("Enter the port number to listen on: \n"))
-        try: #if breaks, try getting rid of the try statement
-            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-                s.bind(("0.0.0.0", port)) #bind the socket to the address and port
-                s.listen(5) #listen for incoming connections,
-                print(f"Listening on port {port}")
-                while True:
-                    con, addr = s.accept() #accept the connection and returs the connection + IP address
-                    with con:
-                        print(f"connected by : {addr}")
-                        while True:
-                            data = con.recv(1024)
-                            if not data: break
-                            text = int(data.decode()) #decodes the message
-                            if text == 1:
-                                    pass
-                            elif text == 2:
-                                    pass
-                            elif text ==3:
-                                    pass
-                            print(f"Received from client: {text}")
-                            con.sendall(text.encode())
-                
-        except socket.error as e:
-             print(f"Socket Error at: {e}")
+    except ValueError as e:
+        print(f"Invalid port: {e}")
+        return
+
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            # Bind to loopback so this test server accepts local connections only.
+            s.bind(("127.0.0.1", port))
+            s.listen(5)
+            print(f"Listening on 127.0.0.1:{port}")
+            while True:
+                # Accept one client, then handle its requests until it disconnects.
+                con, addr = s.accept()
+                with con:
+                    print(f"Connected by: {addr}")
+                    while True:
+                        data = con.recv(1024)
+                        if not data:
+                            break
+                        # The client sends each menu choice as a small text message.
+                        query = data.decode().strip()
+                        print(f"Received from client: {query}")
+                        # Reply with a confirmation; the IoT analytics are placeholders.
+                        if query in ("1", "2", "3"):
+                            response = (
+                                f"Query {query} received; analytics are not "
+                                "implemented yet."
+                            )
+                        else:
+                            response = "Unsupported query; choose 1, 2, or 3."
+                        # Send the response so the client can verify the round trip.
+                        con.sendall(response.encode())
+    except OSError as e:
+        print(f"Socket error: {e}")
         
 
 if __name__ == "__main__":
