@@ -27,9 +27,9 @@ def main():
             s.connect((hostname, port)) #connect to the server using hostmame and port
             while True:
                     prompt = print("Please choose from the following options: \n"
-                                   "\t1. What is the average IoT device readings in the past minute, hour, and day?\n"
-                                   "\t2. What is the average water consumption per cycle across our smart dishwashers in the past hour, week and month?\n"
-                                   "\t3. Which house consumed more electricity in the past 24 hours, and by how much?\n")
+                                   "\t1. What is Jason's average IoT device readings in the past minute, hour, and day?\n"
+                                   "\t2. What the difference between a physical device and a virtual device readings in humidity, light and temperature?\n"
+                                   "\t3. What is the correlations  between Light usage, moisture levels, and temperature levels in the past hour?\n")
                     try:
                         message = int(input("What question would you like to ask?: \n"))
                     except ValueError as e:
