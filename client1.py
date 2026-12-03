@@ -27,7 +27,7 @@ def main():
             s.connect((hostname, port)) #connect to the server using hostmame and port
             while True:
                     prompt = print("Please choose from the following options: \n"
-                                   "\t1. What is the average moisture inside our kitchen fridges in the past hours, week and month?\n" 
+                                   "\t1. What is the average IoT device readings in the past minute, hour, and day?\n"
                                    "\t2. What is the average water consumption per cycle across our smart dishwashers in the past hour, week and month?\n"
                                    "\t3. Which house consumed more electricity in the past 24 hours, and by how much?\n")
                     try:
