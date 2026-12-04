@@ -23,6 +23,24 @@ packages or broker credentials are needed for this test.
    it.
 
 This confirms local TCP connectivity and request/response handling only. The
-three IoT analytics queries are placeholders and are not implemented. The
-separate `gateway.py` MQTT integration requires broker configuration and is
-not exercised by this smoke test.
+TCP server's IoT analytics queries remain placeholders. To run the standalone
+query 3 analysis from this folder, install its dependencies and run:
+
+```powershell
+python -m pip install "psycopg[binary]" matplotlib pandas
+python query3.py
+```
+
+To inspect up to five recent payloads and their normalized readings, run:
+
+```powershell
+python query3.py --show-payloads
+```
+
+It reads the Neon connection URL from `neondb.txt` beside `query3.py` and opens
+a heatmap of the Pearson correlations for light, humidity, and temperature.
+For each payload in the past hour, it averages the available temperature
+sensors, uses zero when a feature is missing, and averages duplicate readings
+with the same timestamp and feature. At least two distinct timestamps are
+required. The separate `gateway.py` MQTT integration requires broker
+configuration and is not exercised by this smoke test.
