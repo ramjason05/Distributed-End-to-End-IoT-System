@@ -1,5 +1,5 @@
 import socket # for DNS and socket operations
-
+import query1 # take the answer() function from query1
 
 #the host name trying to be resolved
 """"
@@ -38,13 +38,13 @@ def main():
                         query = data.decode().strip()
                         print(f"Received from client: {query}")
                         # Reply with a confirmation; the IoT analytics are placeholders.
-                        if query in ("1", "2", "3"):
-                            response = (
-                                f"Query {query} received; analytics are not "
-                                "implemented yet."
-                            )
-                        else:
-                            response = "Unsupported query; choose 1, 2, or 3."
+                        if query == "1":
+                            try:
+                                response = query1.answer()
+                            except Exception as e:
+                                response = f"Query 1 failed: {e}"
+                        elif query in ("2", "3"):
+                            response = f"Query {query} received; analytics are not implemented yet."
                         # Send the response so the client can verify the round trip.
                         con.sendall(response.encode())
     except OSError as e:
