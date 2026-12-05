@@ -44,8 +44,15 @@ def main():
                          print("The server closed the connection.")
                          break
                     print(f"Received from server:\n\n{data.decode()}")
-                    if input("\nDo you want to send another message? (y/n)") == 'n':
+                    while True:
+                        again = input(
+                            "\nDo you want to send another message? (y/n)"
+                        ).strip().lower()
+                        if again in ("y", "n"):
                             break
+                        print("Please enter 'y' or 'n'.")
+                    if again == "n":
+                        break
     except OSError as e:
         print(f"Could not connect to {hostname}: {port}  = {e}")
 
