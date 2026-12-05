@@ -1,12 +1,8 @@
 import socket
-from pathlib import Path
 
 import psycopg2
-from dotenv import load_dotenv
 
 import query1
-
-load_dotenv(Path(__file__).resolve().with_name(".env"))
 
 #the host name trying to be resolved
 """"
@@ -49,13 +45,17 @@ def main():
                             except RuntimeError as error:
                                 response = f"Query 1 failed: {error}"
                             except psycopg2.Error as error:
+                                error_type = type(error).__name__
+                                sqlstate = error.pgcode or "unavailable"
                                 print(
                                     "[server] Query 1 database error: "
-                                    f"{type(error).__name__}"
+                                    f"{error_type}; SQLSTATE {sqlstate}"
                                 )
                                 response = (
-                                    "Query 1 failed because of a database error. "
-                                    "Check the DATABASE_URL and database access."
+                                    f"Query 1 database error ({error_type}; "
+                                    f"SQLSTATE {sqlstate}). Check that URL_1 "
+                                    "points to a database with "
+                                    "public.assignment7table and SELECT access."
                                 )
                         elif query == "2":
                             response = (

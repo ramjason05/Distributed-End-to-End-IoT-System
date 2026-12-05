@@ -13,11 +13,13 @@ elif query in ("2", "3"):
     response = f"Query {query} received; analytics are not implemented yet."
 """
 
-import psycopg2 #PostGres connecting library
-
 import os
 from datetime import datetime
+from pathlib import Path
 from zoneinfo import ZoneInfo
+
+import psycopg2
+from dotenv import load_dotenv
 
 PST = ZoneInfo("America/Los_Angeles")
 
@@ -28,7 +30,7 @@ WITH readings AS (
             (payload::jsonb ->> 'temperature')::float AS temperature,
             (payload::jsonb ->> 'humidity')::float AS humidity,
             (payload::jsonb ->> 'light')::float AS light
-        FROM public.assignment7table
+        FROM public."Sensor_Data"
         WHERE payload::jsonb ->> 'device_id' = %(device_id)s
             AND (payload::jsonb ->>'timestamp')::timestamptz >= now() - interval '1 day'
 )
@@ -55,11 +57,12 @@ def _fmt(value, unit="", digits=1):
     return "n/a" if value is None else f"{value:.{digits}f} {unit}"
 
 def answer():
+    load_dotenv(Path(__file__).resolve().with_name(".env"))
     device_id = os.getenv("DEVICE_ID") or "y8w-981-n2k-7of"
-    database_url = os.getenv("DATABASE_URL")
+    database_url = os.getenv("JASON_DATABASE_URL")
     if not database_url:
         raise RuntimeError(
-            "DATABASE_URL is not set. Add it to the .env file beside server1.py."
+            "JASON_DATABASE_URL is not set. Add it to the .env file beside query1.py."
         )
     con = psycopg2.connect(database_url, connect_timeout=10)
     try: 
@@ -82,6 +85,4 @@ def answer():
         )
     return "\n".join(lines)
 if __name__ == "__main__":
-    from dotenv import load_dotenv
-    load_dotenv()
     print(answer())
