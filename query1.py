@@ -80,10 +80,15 @@ def _fmt(value, unit="", digits=1):
 
 
 def answer():
-    device_id = os.getenv("DEVICE_ID") or DEFAULT_DEVICE_ID
-    con = psycopg2.connect(os.environ["DATABASE_URL"], connect_timeout=10)
-    try:
-        with con.cursor() as cur:  # cursor sends the SQL and holds the results
+    device_id = os.getenv("DEVICE_ID") or "y8w-981-n2k-7of"
+    database_url = os.getenv("DATABASE_URL")
+    if not database_url:
+        raise RuntimeError(
+            "DATABASE_URL is not set. Add it to the .env file beside server1.py."
+        )
+    con = psycopg2.connect(database_url, connect_timeout=10)
+    try: 
+        with con.cursor() as cur: #Opens cursor to talk and hold SQL queries on the connection
             cur.execute(sql, {"device_id": device_id})
             rows = cur.fetchall()  # list of tuples, one per time window
     finally:

@@ -1,8 +1,16 @@
-import socket # for DNS and socket operations
-import query1 # take the answer() function from query1
+import socket
+from pathlib import Path
+
+import psycopg2
+from dotenv import load_dotenv
+
+import query1
+
+load_dotenv(Path(__file__).resolve().with_name(".env"))
 
 #the host name trying to be resolved
 """"
+activate venv = .\.venv\Scripts\Activate.ps1
 hostName = "jason.dcs.qmul.ac.us" 
 try: 
     ip = socket.gethostbyname(hostName)
@@ -21,7 +29,6 @@ def main():
 
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-            # Bind to loopback so this test server accepts local connections only.
             s.bind(("0.0.0.0", port))
             s.listen(5)
             print(f"Listening on 0.0.0.0:{port}")
@@ -37,7 +44,26 @@ def main():
                         # The client sends each menu choice as a small text message.
                         query = data.decode().strip()
                         print(f"Received from client: {query}")
-                        if query == "3":
+                        if query == "1":
+                            try:
+                                response = query1.answer()
+                            except RuntimeError as error:
+                                response = f"Query 1 failed: {error}"
+                            except psycopg2.Error as error:
+                                print(
+                                    "[server] Query 1 database error: "
+                                    f"{type(error).__name__}"
+                                )
+                                response = (
+                                    "Query 1 failed because of a database error. "
+                                    "Check the DATABASE_URL and database access."
+                                )
+                        elif query == "2":
+                            response = (
+                                f"Query {query} received; analytics are not "
+                                "implemented yet."
+                            )
+                        elif query == "3":
                             try:
                                 from query3 import (
                                     format_correlation_result,
@@ -55,21 +81,8 @@ def main():
                                     "Query 3 is unavailable because a required "
                                     f"dependency is missing: {error.name}."
                                 )
-                        elif query in ("1", "2"):
-                            response = (
-                                f"Query {query} received; analytics are not "
-                                "implemented yet."
-                            )
                         else:
                             response = "Unsupported query; choose 1, 2, or 3."
-                        # Reply with a confirmation; the IoT analytics are placeholders.
-                        if query == "1":
-                            try:
-                                response = query1.answer()
-                            except Exception as e:
-                                response = f"Query 1 failed: {e}"
-                        elif query in ("2", "3"):
-                            response = f"Query {query} received; analytics are not implemented yet."
                         # Send the response so the client can verify the round trip.
                         con.sendall(response.encode())
     except OSError as e:
