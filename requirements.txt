@@ -1,0 +1,6 @@
+matplotlib
+paho-mqtt
+pandas
+psycopg[binary]
+psycopg2-binary
+python-dotenv

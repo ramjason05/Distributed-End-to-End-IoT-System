@@ -22,10 +22,10 @@ the database dependencies described below. Query `2` is not implemented yet.
    server returns the query result to the client. Enter `n` when prompted to
    close the client; press `Ctrl+C` in the server terminal to stop it.
 
-Install the query dependencies:
+From the project directory, install the Python dependencies with:
 
 ```powershell
-python -m pip install psycopg2-binary python-dotenv "psycopg[binary]" matplotlib pandas
+python -m pip install -r requirements.txt
 ```
 
 Create a private `.env` file beside the Python files and put each database URL
