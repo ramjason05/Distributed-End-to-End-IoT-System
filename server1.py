@@ -1,5 +1,5 @@
 import socket # for DNS and socket operations
-
+import query1 # take the answer() function from query1
 
 #the host name trying to be resolved
 """"
@@ -22,9 +22,9 @@ def main():
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
             # Bind to loopback so this test server accepts local connections only.
-            s.bind(("127.0.0.1", port))
+            s.bind(("0.0.0.0", port))
             s.listen(5)
-            print(f"Listening on 127.0.0.1:{port}")
+            print(f"Listening on 0.0.0.0:{port}")
             while True:
                 # Accept one client, then handle its requests until it disconnects.
                 con, addr = s.accept()
@@ -62,6 +62,14 @@ def main():
                             )
                         else:
                             response = "Unsupported query; choose 1, 2, or 3."
+                        # Reply with a confirmation; the IoT analytics are placeholders.
+                        if query == "1":
+                            try:
+                                response = query1.answer()
+                            except Exception as e:
+                                response = f"Query 1 failed: {e}"
+                        elif query in ("2", "3"):
+                            response = f"Query {query} received; analytics are not implemented yet."
                         # Send the response so the client can verify the round trip.
                         con.sendall(response.encode())
     except OSError as e:
