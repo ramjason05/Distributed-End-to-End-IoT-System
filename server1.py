@@ -3,6 +3,7 @@ import query1 # take the answer() function from query1
 
 #the host name trying to be resolved
 """"
+activate venv = .\.venv\Scripts\Activate.ps1
 hostName = "jason.dcs.qmul.ac.us" 
 try: 
     ip = socket.gethostbyname(hostName)
@@ -22,9 +23,9 @@ def main():
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
             # Bind to loopback so this test server accepts local connections only.
-            s.bind(("127.0.0.1", port))
+            s.bind(("0.0.0.0", port))
             s.listen(5)
-            print(f"Listening on 127.0.0.1:{port}")
+            print(f"Listening on 0.0.0.0:{port}")
             while True:
                 # Accept one client, then handle its requests until it disconnects.
                 con, addr = s.accept()
