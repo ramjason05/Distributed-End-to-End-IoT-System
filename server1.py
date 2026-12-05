@@ -54,15 +54,22 @@ def main():
                                 )
                                 response = (
                                     f"Query 1 database error ({error_type}; "
-                                    f"SQLSTATE {sqlstate}). Check that URL_1 "
-                                    "points to a database with "
-                                    "public.assignment7table and SELECT access."
+                                    f"SQLSTATE {sqlstate}). Check that "
+                                    "JASON_DATABASE_URL points to a database "
+                                    "with public.\"Sensor_Data\" and SELECT access."
                                 )
                         elif query == "2":
-                            response = (
-                                f"Query {query} received; analytics are not "
-                                "implemented yet."
-                            )
+                            try:
+                                from query2 import answer
+
+                                response = answer()
+                            except (RuntimeError, ValueError) as error:
+                                response = f"Query 2 failed: {error}"
+                            except ModuleNotFoundError as error:
+                                response = (
+                                    "Query 2 is unavailable because a required "
+                                    f"dependency is missing: {error.name}."
+                                )
                         elif query == "3":
                             try:
                                 from query3 import (
