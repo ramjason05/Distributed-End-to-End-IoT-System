@@ -31,7 +31,7 @@ WITH readings AS (
             (payload::jsonb ->> 'temperature')::float AS temperature,
             (payload::jsonb ->> 'humidity')::float AS humidity,
             (payload::jsonb ->> 'light')::float AS light
-        FROM public."Sensor_Data"
+        FROM public.assignment7table
         WHERE payload::jsonb ->> 'device_id' = %(device_id)s
             AND (payload::jsonb ->>'timestamp')::timestamptz >= now() - interval '1 day'
 )
@@ -59,7 +59,12 @@ def _fmt(value, unit="", digits=1):
 
 def answer():
     device_id = os.getenv("DEVICE_ID") or "y8w-981-n2k-7of"
-    con = psycopg2.connect(os.environ["DATABASE_URL"], connect_timeout=10)
+    database_url = os.getenv("DATABASE_URL")
+    if not database_url:
+        raise RuntimeError(
+            "DATABASE_URL is not set. Add it to the .env file beside server1.py."
+        )
+    con = psycopg2.connect(database_url, connect_timeout=10)
     try: 
         with con.cursor() as cur: #Opens cursor to talk and hold SQL queries on the connection
             cur.execute(sql, {"device_id": device_id})
