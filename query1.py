@@ -3,23 +3,6 @@ Query 1: "What is Jason's average IoT device readings in the past minute, hour, 
 
 Uses only Jason's physical sensor (by device_id) from NeonDB:
 table public."Sensor_Data", JSON column "payload".
-
-The physical sensor is not always online, so the windows are measured back
-from the sensor's MOST RECENT reading, not from the real current time:
-    past minute = (latest - 1 minute, latest]
-    past hour   = (latest - 1 hour,   latest]
-    past day    = (latest - 1 day,    latest]
-
-Import into server.py to implement Query 1:
-
-    import query1
-    ...
-    if query == "1":
-        try:
-            response = query1.answer()
-        except Exception as e:
-            print(f"Query 1 error: {e!r}")
-            response = f"Query 1 failed: {e}"
 """
 
 import os
@@ -27,10 +10,8 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-import psycopg2  # PostgreSQL connecting library
+import psycopg2
 from dotenv import load_dotenv
-
-load_dotenv(Path(__file__).with_name(".env"))  # .env next to this file
 
 PST = ZoneInfo("America/Los_Angeles")
 DEFAULT_DEVICE_ID = "y8w-981-n2k-7of"
@@ -40,9 +21,9 @@ WITH device_readings AS (
         -- every reading from Jason's physical board, unpacked from JSON
         SELECT
             (payload::jsonb ->> 'timestamp')::timestamptz AS ts,
-            (payload::jsonb ->> 'temperature')::float     AS temperature,
-            (payload::jsonb ->> 'humidity')::float        AS humidity,
-            (payload::jsonb ->> 'light')::float           AS light
+            (payload::jsonb ->> 'temperature')::float AS temperature,
+            (payload::jsonb ->> 'humidity')::float AS humidity,
+            (payload::jsonb ->> 'light')::float AS light
         FROM public."Sensor_Data"
         WHERE payload::jsonb ->> 'device_id' = %(device_id)s
 ),
@@ -80,11 +61,12 @@ def _fmt(value, unit="", digits=1):
 
 
 def answer():
+    load_dotenv(Path(__file__).resolve().with_name(".env"))
     device_id = os.getenv("DEVICE_ID") or "y8w-981-n2k-7of"
-    database_url = os.getenv("DATABASE_URL")
+    database_url = os.getenv("JASON_DATABASE_URL")
     if not database_url:
         raise RuntimeError(
-            "DATABASE_URL is not set. Add it to the .env file beside server1.py."
+            "JASON_DATABASE_URL is not set. Add it to the .env file beside query1.py."
         )
     con = psycopg2.connect(database_url, connect_timeout=10)
     try: 

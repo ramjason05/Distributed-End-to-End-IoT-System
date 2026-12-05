@@ -28,18 +28,19 @@ Install the query dependencies:
 python -m pip install psycopg2-binary python-dotenv "psycopg[binary]" matplotlib pandas
 ```
 
-For query `1`, create a private `.env` file beside `server1.py` with your
-PostgreSQL connection URL. Do not commit or share this file:
+Create a private `.env` file beside the Python files and put each database URL
+under its corresponding variable name. Do not commit or share this file:
 
 ```text
-DATABASE_URL="your-private-postgresql-connection-url"
+URL_1="your-query-1-postgresql-connection-url"
+URL_2="your-query-3-postgresql-connection-url"
 DEVICE_ID=your-device-id
 ```
 
-Query `1` reads `public.assignment7table`; `DEVICE_ID` is optional and has a
-default. Query `3` instead reads its connection URL from `neondb.txt` beside
-`query3.py`. The client receives the matrix as text, without opening a plot.
-To run query `3` standalone and display its heatmap:
+Query `1` reads `URL_1` and uses `public."Sensor_Data"`; `DEVICE_ID` is
+optional and has a default. Query `3` reads `URL_2`. The client receives its
+matrix as text, without opening a plot. To run query `3` standalone and display
+its heatmap:
 
 ```powershell
 python query3.py
@@ -51,8 +52,8 @@ To inspect up to five recent payloads and their normalized readings, run:
 python query3.py --show-payloads
 ```
 
-It reads the Neon connection URL from `neondb.txt` beside `query3.py` and opens
-a heatmap of the Pearson correlations for light, humidity, and temperature.
+It reads `URL_2` from `.env` and opens a heatmap of the Pearson correlations
+for light, humidity, and temperature.
 For each payload in the past hour, it averages the available temperature
 sensors, uses zero when a feature is missing, and averages duplicate readings
 with the same timestamp and feature. At least two distinct timestamps are

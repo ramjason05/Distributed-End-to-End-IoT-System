@@ -2,12 +2,14 @@
 import argparse
 import json
 import math
+import os
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pandas as pd
 import psycopg
 from psycopg import sql
+from dotenv import load_dotenv
 
 SCHEMA = "public"
 TABLE = "assignment7table_virtual"
@@ -150,15 +152,10 @@ def get_correlation_result(
     show_payloads: bool = False,
 ) -> tuple[pd.DataFrame, int]:
     """Fetch and calculate the past-hour correlation matrix."""
-    connection_url_path = Path(__file__).resolve().with_name("neondb.txt")
-    try:
-        connection_url = connection_url_path.read_text(encoding="utf-8").strip()
-    except OSError as error:
-        raise RuntimeError(
-            f"Could not read connection URL from {connection_url_path}."
-        ) from error
+    load_dotenv(Path(__file__).resolve().with_name(".env"))
+    connection_url = os.getenv("MIN_DATABASE_URL")
     if not connection_url:
-        raise RuntimeError(f"Connection URL file is empty: {connection_url_path}.")
+        raise RuntimeError("MIN_DATABASE_URL is not set. Add it to the .env file beside query3.py.")
 
     try:
         with psycopg.connect(
