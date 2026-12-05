@@ -224,4 +224,4 @@ __marimo__/
 
 #Environment Variables
 config.env
-neondb.txt
+/neondb.txt
