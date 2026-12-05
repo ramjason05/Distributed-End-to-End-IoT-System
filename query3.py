@@ -146,6 +146,52 @@ def plot_matrix(matrix: pd.DataFrame) -> None:
     plt.show()
 
 
+def get_correlation_result(
+    show_payloads: bool = False,
+) -> tuple[pd.DataFrame, int]:
+    """Fetch and calculate the past-hour correlation matrix."""
+    connection_url_path = Path(__file__).resolve().with_name("neondb.txt")
+    try:
+        connection_url = connection_url_path.read_text(encoding="utf-8").strip()
+    except OSError as error:
+        raise RuntimeError(
+            f"Could not read connection URL from {connection_url_path}."
+        ) from error
+    if not connection_url:
+        raise RuntimeError(f"Connection URL file is empty: {connection_url_path}.")
+
+    try:
+        with psycopg.connect(
+            connection_url,
+            connect_timeout=10,
+            options="-c default_transaction_read_only=on -c timezone=UTC",
+        ) as connection:
+            connection.execute("SET statement_timeout = '15s'")
+            records = fetch_payload_records(
+                connection, show_payloads=show_payloads
+            )
+    except psycopg.Error as error:
+        raise RuntimeError(
+            f"Correlation query failed ({type(error).__name__}). "
+            "Check the connection URL, database access, and table format."
+        ) from error
+
+    matrix = calculate_correlation_matrix(records)
+    timestamp_count = len({record["time"] for record in records})
+    return matrix, timestamp_count
+
+
+def format_correlation_result(
+    matrix: pd.DataFrame, timestamp_count: int
+) -> str:
+    """Format the query output for a command-line or TCP client."""
+    return (
+        f"Distinct timestamps in the past hour: {timestamp_count}\n"
+        "Pearson correlation matrix:\n"
+        f"{matrix.to_string(float_format=lambda value: f'{value:.3f}')}"
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -155,38 +201,14 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    connection_url_path = Path(__file__).resolve().with_name("neondb.txt")
     try:
-        connection_url = connection_url_path.read_text(encoding="utf-8").strip()
-    except OSError:
-        raise SystemExit(f"Could not read connection URL from {connection_url_path}.")
-    if not connection_url:
-        raise SystemExit(f"Connection URL file is empty: {connection_url_path}.")
-
-    try:
-        with psycopg.connect(
-            connection_url,
-            connect_timeout=10,
-            # Keep analytics reads-only and limit how long the query can run.
-            options="-c default_transaction_read_only=on -c timezone=UTC",
-        ) as connection:
-            connection.execute("SET statement_timeout = '15s'")
-            records = fetch_payload_records(
-                connection, show_payloads=args.show_payloads
-            )
-    except psycopg.Error as error:
-        raise SystemExit(
-            f"Correlation query failed ({type(error).__name__}). "
-            "Check the connection URL, database access, and table format."
-        ) from error
-
-    try:
-        matrix = calculate_correlation_matrix(records)
-    except ValueError as error:
+        matrix, timestamp_count = get_correlation_result(
+            show_payloads=args.show_payloads
+        )
+    except (RuntimeError, ValueError) as error:
         raise SystemExit(str(error)) from error
 
-    timestamp_count = len({record["time"] for record in records})
-    print(f"Distinct timestamps in the past hour: {timestamp_count}")
+    print(format_correlation_result(matrix, timestamp_count))
     plot_matrix(matrix)
     return 0
 

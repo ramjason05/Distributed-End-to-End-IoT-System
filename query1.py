@@ -18,6 +18,9 @@ import psycopg2 #PostGres connecting library
 import os
 from datetime import datetime
 from zoneinfo import ZoneInfo
+from dotenv import load_dotenv
+
+load_dotenv()
 
 PST = ZoneInfo("America/Los_Angeles")
 
@@ -77,6 +80,4 @@ def answer():
         )
     return "\n".join(lines)
 if __name__ == "__main__":
-    from dotenv import load_dotenv
-    load_dotenv()
     print(answer())

@@ -1,8 +1,9 @@
 # Distributed-End-to-End-IoT-System
 # Local TCP client/server test
 
-`client1.py` and `server1.py` use Python's standard-library TCP sockets; no
-packages or broker credentials are needed for this test.
+`client1.py` and `server1.py` use Python's standard-library TCP sockets.
+Queries `1` and `2` need no extra packages or broker credentials; query `3`
+uses the database dependencies described below.
 
 1. Open a terminal in this project folder and start the server:
 
@@ -17,17 +18,23 @@ packages or broker credentials are needed for this test.
    python client1.py
    ```
 
-4. Enter `127.0.0.1` and the same port, then choose query `1`, `2`, or `3`.
-   The client should receive a confirmation from the server. Enter `n` when
-   prompted to close the client; press `Ctrl+C` in the server terminal to stop
-   it.
+4. Enter `127.0.0.1` and the same port, then choose query `3`. The server
+   returns the past-hour Pearson correlation matrix to the client. Query `1`
+   and `2` still return placeholders. Enter `n` when prompted to close the
+   client; press `Ctrl+C` in the server terminal to stop it.
 
-This confirms local TCP connectivity and request/response handling only. The
-TCP server's IoT analytics queries remain placeholders. To run the standalone
-query 3 analysis from this folder, install its dependencies and run:
+Query `3` requires the query dependencies and a valid Neon connection URL in
+`neondb.txt` beside `query3.py`. Install the dependencies before starting the
+server:
 
 ```powershell
 python -m pip install "psycopg[binary]" matplotlib pandas
+```
+
+The client returns the matrix as text without opening a plot. To run the
+standalone query 3 analysis and display its heatmap:
+
+```powershell
 python query3.py
 ```
 
