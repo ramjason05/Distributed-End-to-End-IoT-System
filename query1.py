@@ -6,7 +6,6 @@ table public."Sensor_Data", JSON column "payload".
 """
 
 import os
-from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -62,7 +61,7 @@ def _fmt(value, unit="", digits=1):
 
 def answer():
     load_dotenv(Path(__file__).resolve().with_name(".env"))
-    device_id = os.getenv("DEVICE_ID") or "y8w-981-n2k-7of"
+    device_id = os.getenv("DEVICE_ID") or DEFAULT_DEVICE_ID
     database_url = os.getenv("JASON_DATABASE_URL")
     if not database_url:
         raise RuntimeError(

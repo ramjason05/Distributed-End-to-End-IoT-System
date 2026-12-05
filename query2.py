@@ -220,8 +220,7 @@ def compare_averages(
         f"Query 2 comparison (one hour ending at {anchor_timestamp.isoformat()})",
         f"Latest physical payload: {physical_timestamp.isoformat()}",
         f"Matched virtual payload within {MATCH_TOLERANCE_MINUTES} minutes: "
-        f"{anchor_timestamp.isoformat()}",
-        "Percent change = (virtual mean - physical mean) / physical mean * 100",
+        f"{anchor_timestamp.isoformat()}\n",
     ]
     for feature in FEATURES:
         physical_mean = physical[feature]

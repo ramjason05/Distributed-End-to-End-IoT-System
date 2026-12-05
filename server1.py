@@ -1,4 +1,3 @@
-import os
 import socket
 import threading
 
@@ -8,9 +7,12 @@ import query1
 
 
 def _wait_for_quit(stop_requested: threading.Event) -> None:
-    if os.name == "nt":
+    try:
         import msvcrt
+    except ImportError:
+        msvcrt = None
 
+    if msvcrt is not None:
         while not stop_requested.is_set():
             if msvcrt.kbhit() and msvcrt.getwch().lower() == "q":
                 stop_requested.set()
