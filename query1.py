@@ -3,6 +3,7 @@ Query 1: "What is Jason's average IoT device readings in the past minute, hour, 
 
 Uses only Jason's physical sensor (by device_id) from NeonDB:
 table public."Sensor_Data", JSON column "payload".
+"""
 
 import os
 from datetime import datetime
