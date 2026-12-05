@@ -6,6 +6,7 @@ import query1
 
 #the host name trying to be resolved
 """"
+activate venv = .\.venv\Scripts\Activate.ps1
 hostName = "jason.dcs.qmul.ac.us" 
 try: 
     ip = socket.gethostbyname(hostName)
