@@ -1,8 +1,33 @@
+import os
 import socket
+import threading
 
 import psycopg2
 
 import query1
+
+
+def _wait_for_quit(stop_requested: threading.Event) -> None:
+    if os.name == "nt":
+        import msvcrt
+
+        while not stop_requested.is_set():
+            if msvcrt.kbhit() and msvcrt.getwch().lower() == "q":
+                stop_requested.set()
+                return
+            stop_requested.wait(0.1)
+        return
+
+    while not stop_requested.is_set():
+        try:
+            command = input()
+        except EOFError:
+            stop_requested.set()
+            return
+        if command.strip().lower() == "q":
+            stop_requested.set()
+            return
+
 
 #the host name trying to be resolved
 """"
@@ -27,14 +52,29 @@ def main():
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
             s.bind(("0.0.0.0", port))
             s.listen(5)
+            s.settimeout(0.5)
             print(f"Listening on 0.0.0.0:{port}")
-            while True:
+            print("Press q in this terminal to stop the server.")
+            stop_requested = threading.Event()
+            threading.Thread(
+                target=_wait_for_quit,
+                args=(stop_requested,),
+                daemon=True,
+            ).start()
+            while not stop_requested.is_set():
                 # Accept one client, then handle its requests until it disconnects.
-                con, addr = s.accept()
+                try:
+                    con, addr = s.accept()
+                except socket.timeout:
+                    continue
                 with con:
+                    con.settimeout(0.5)
                     print(f"Connected by: {addr}")
-                    while True:
-                        data = con.recv(1024)
+                    while not stop_requested.is_set():
+                        try:
+                            data = con.recv(1024)
+                        except socket.timeout:
+                            continue
                         if not data:
                             break
                         # The client sends each menu choice as a small text message.
@@ -91,7 +131,10 @@ def main():
                         else:
                             response = "Unsupported query; choose 1, 2, or 3."
                         # Send the response so the client can verify the round trip.
+                        if stop_requested.is_set():
+                            break
                         con.sendall(response.encode())
+            print("Server stopped.")
     except OSError as e:
         print(f"Socket error: {e}")
         

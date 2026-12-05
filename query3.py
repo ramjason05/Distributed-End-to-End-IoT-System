@@ -1,11 +1,9 @@
 """Calculate the past-hour Pearson correlation matrix for IoT sensor readings."""
-import argparse
 import json
 import math
 import os
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import pandas as pd
 import psycopg
 from psycopg import sql
@@ -24,7 +22,6 @@ FEATURE_KEYS = {
     ),
 }
 FEATURE_NAMES = tuple(FEATURE_KEYS)
-PAYLOAD_PREVIEW_LIMIT = 5
 
 
 def _number(value: object) -> float | None:
@@ -82,9 +79,7 @@ def calculate_correlation_matrix(
         )
     return observations.corr()
 
-def fetch_payload_records(
-    connection, show_payloads: bool = False
-) -> list[dict[str, object]]:
+def fetch_payload_records(connection) -> list[dict[str, object]]:
     qualified_table = sql.Identifier(SCHEMA, TABLE)
     with connection.cursor() as cursor:
         # Restrict the read to recent JSON objects at the database.
@@ -99,58 +94,12 @@ def fetch_payload_records(
         )
         payload_rows = cursor.fetchall()
 
-    if show_payloads:
-        print(f"Object payloads in the past hour: {len(payload_rows)}")
-        # Preview only the newest few payloads to keep diagnostic output bounded.
-        for index, (timestamp, payload) in enumerate(
-            payload_rows[:PAYLOAD_PREVIEW_LIMIT]
-        ):
-            display_payload = payload
-            if isinstance(payload, str):
-                display_payload = json.loads(payload)
-            print(f"\nRecent payload {index + 1} at {timestamp}:")
-            print(json.dumps(display_payload, indent=2, default=str))
-            print("Normalized readings:")
-            for record in extract_payload_records(timestamp, payload):
-                print(f"  {record['key']}: {record['value']}")
-
     records = []
     for timestamp, payload in payload_rows:
         records.extend(extract_payload_records(timestamp, payload))
     return records
 
-def plot_matrix(matrix: pd.DataFrame) -> None:
-    plt.figure(figsize=(12, 10))
-    # Color each cell by its correlation and print the value over the color.
-    plt.imshow(matrix.to_numpy(dtype=float))
-    plt.title("Combined Feature Correlation Matrix")
-    plt.xticks(
-        range(len(matrix.columns)), matrix.columns, rotation=45, ha="right"
-    )
-    plt.yticks(range(len(matrix.columns)), matrix.columns)
-
-    for row_index in range(len(matrix.columns)):
-        for column_index in range(len(matrix.columns)):
-            value = matrix.iloc[row_index, column_index]
-            label = "undefined" if pd.isna(value) else f"{value:.2f}"
-            color = "white" if pd.notna(value) and value < 0 else "black"
-            plt.text(
-                column_index,
-                row_index,
-                label,
-                ha="center",
-                va="center",
-                color=color,
-            )
-
-    plt.colorbar()
-    plt.tight_layout()
-    plt.show()
-
-
-def get_correlation_result(
-    show_payloads: bool = False,
-) -> tuple[pd.DataFrame, int]:
+def get_correlation_result() -> tuple[pd.DataFrame, int]:
     """Fetch and calculate the past-hour correlation matrix."""
     load_dotenv(Path(__file__).resolve().with_name(".env"))
     connection_url = os.getenv("MIN_DATABASE_URL")
@@ -164,9 +113,7 @@ def get_correlation_result(
             options="-c default_transaction_read_only=on -c timezone=UTC",
         ) as connection:
             connection.execute("SET statement_timeout = '15s'")
-            records = fetch_payload_records(
-                connection, show_payloads=show_payloads
-            )
+            records = fetch_payload_records(connection)
     except psycopg.Error as error:
         raise RuntimeError(
             f"Correlation query failed ({type(error).__name__}). "
@@ -190,23 +137,12 @@ def format_correlation_result(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--show-payloads",
-        action="store_true",
-        help=f"print up to {PAYLOAD_PREVIEW_LIMIT} recent payloads and normalized readings",
-    )
-    args = parser.parse_args()
-
     try:
-        matrix, timestamp_count = get_correlation_result(
-            show_payloads=args.show_payloads
-        )
+        matrix, timestamp_count = get_correlation_result()
     except (RuntimeError, ValueError) as error:
         raise SystemExit(str(error)) from error
 
     print(format_correlation_result(matrix, timestamp_count))
-    plot_matrix(matrix)
     return 0
 
 
