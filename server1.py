@@ -37,8 +37,25 @@ def main():
                         # The client sends each menu choice as a small text message.
                         query = data.decode().strip()
                         print(f"Received from client: {query}")
-                        # Reply with a confirmation; the IoT analytics are placeholders.
-                        if query in ("1", "2", "3"):
+                        if query == "3":
+                            try:
+                                from query3 import (
+                                    format_correlation_result,
+                                    get_correlation_result,
+                                )
+
+                                matrix, timestamp_count = get_correlation_result()
+                                response = format_correlation_result(
+                                    matrix, timestamp_count
+                                )
+                            except (RuntimeError, ValueError) as error:
+                                response = f"Query 3 failed: {error}"
+                            except ModuleNotFoundError as error:
+                                response = (
+                                    "Query 3 is unavailable because a required "
+                                    f"dependency is missing: {error.name}."
+                                )
+                        elif query in ("1", "2"):
                             response = (
                                 f"Query {query} received; analytics are not "
                                 "implemented yet."
